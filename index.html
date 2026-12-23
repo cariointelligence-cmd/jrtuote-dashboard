@@ -1,0 +1,72 @@
+<!doctype html><html lang="fi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JR-Tuote Oy – lahjakorttikampanjan seuranta</title><meta name="robots" content="noindex,nofollow">
+<style>
+:root{--bg:#f6f5f2;--card:#fff;--ink:#1d1d1f;--mut:#6b6b70;--acc:#b3122e;--line:#e6e4df}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--acc);color:#fff;padding:18px 16px 14px}header h1{margin:0;font-size:19px}header p{margin:4px 0 0;opacity:.9;font-size:13px}
+main{max-width:920px;margin:0 auto;padding:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}
+h2{font-size:16px;margin:0 0 10px}.mut{color:var(--mut);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}@media(min-width:640px){.grid{grid-template-columns:repeat(4,1fr)}}
+.m{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}.m b{display:block;font-size:24px}.m span{font-size:12px;color:var(--mut)}
+.pill{display:inline-block;background:#fde8eb;color:var(--acc);border-radius:99px;padding:2px 10px;font-size:12px;font-weight:600}
+.chart{display:flex;align-items:flex-end;gap:2px;height:140px;border-bottom:1px solid var(--line);overflow-x:auto}
+.bar{flex:1 0 8px;background:var(--acc);border-radius:3px 3px 0 0;min-width:8px;position:relative}
+.xl{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);margin-top:4px}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:7px 4px;border-bottom:1px solid var(--line)}th{font-size:12px;color:var(--mut)}
+.tw{max-height:420px;overflow:auto}
+ol{padding-left:20px;margin:0}ol li{margin:0 0 8px}
+details{border-top:1px solid var(--line);padding:8px 0}summary{cursor:pointer;font-weight:600}summary small{font-weight:400;color:var(--mut)}
+pre{white-space:pre-wrap;font:inherit;background:#faf9f7;border:1px solid var(--line);border-radius:8px;padding:10px;margin:8px 0 0}
+ul.f{margin:6px 0;padding-left:18px}a{color:var(--acc)}input{width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;font-size:15px;margin-bottom:8px}
+</style></head><body>
+<header><h1>JR-Tuote Oy – lahjakorttikampanjan seuranta</h1><p id="upd">Ladataan…</p></header>
+<main>
+<div class="grid" id="metrics"></div>
+<div class="card"><h2>Tilanne juuri nyt <span class="pill" id="st"></span></h2><div id="sttext"></div><div class="mut" id="last"></div></div>
+<div class="card"><h2>Lähetykset tunneittain</h2><div class="chart" id="chart"></div><div class="xl" id="xl"></div><div class="mut" id="days" style="margin-top:8px"></div></div>
+<div class="card"><h2>Kontaktoidut yritykset</h2><p class="mut">Yhteystietoja ei näytetä. Ajat Suomen aikaa (Europe/Helsinki).</p><div class="tw"><table><thead><tr><th>Yritys</th><th>Lähetetty</th><th>Tyyppi</th></tr></thead><tbody id="tb"></tbody></table></div></div>
+<div class="card"><h2>Viestin rakenne</h2>
+<p>Jokainen viesti kirjoitetaan yrityksen omista tiedoista, ei valmiista uutiskirjepohjasta.</p>
+<ol><li><b>Aihe</b> – yrityskohtainen otsikko, joka nojaa vastaanottajan omaan toimintaan, paikkakuntiin tai juhlavuoteen.</li>
+<li><b>Avaus ja personointi</b> – lyhyt tervehdys ja vähintään kaksi faktaa yrityksen omilta sivuilta, heidän toimialansa kielellä.</li>
+<li><b>Tuote ja hyöty</b> – Joyful- ja Veya-lahjakortti perustellaan juuri tämän yrityksen tilanteeseen: henkilöstölahjaksi, asiakaskiitokseksi tai molempiin.</li>
+<li><b>Liitteet</b> – Joyfulin ja/tai Veyan yhden sivun esite sen mukaan, mitä ehdotetaan.</li>
+<li><b>Yksi toimintakehote</b> – yleensä tarjous henkilömäärän perusteella.</li>
+<li><b>Allekirjoitus ja poistumisohje</b> – sama lähettäjä kaikissa viesteissä ja ohje viestien lopettamiseen.</li></ol>
+<p class="mut" style="margin-top:10px">Lähettäjä: Mikael Ruohonen, myynnin johtaminen, JR-Tuote Oy</p>
+<p>Tuotesivut: <a href="https://www.jr-tuote.fi/products/joyful-lahjakortti" target="_blank" rel="noopener">Joyful-lahjakortti</a> · <a href="https://www.jr-tuote.fi/products/vinga-lahjakortti" target="_blank" rel="noopener">Veya-lahjakortti</a></p></div>
+<div class="card"><h2>Lähetetyt viestit ja personoinnit</h2><p class="mut">Vastaanottajan nimi on korvattu merkinnällä [nimi poistettu]. Yhteystietoja ei näytetä.</p>
+<input id="q" placeholder="Hae yritystä…"><div id="msgs"></div><div id="more"></div></div>
+<p class="mut" style="text-align:center">JR-Tuote Oy · <a href="https://www.jr-tuote.fi">jr-tuote.fi</a> · Sivu päivittyy automaattisesti.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fi=n=>Number(n).toLocaleString("fi-FI");
+const fdt=t=>{if(!t)return"";const[d,h]=t.split(" ");const[y,m,dd]=d.split("-");return `${+dd}.${+m}.${y}${h?" klo "+h.slice(0,5).replace(":","."):""}`};
+let D=null,shown=30;
+function render(){
+ $("upd").textContent="Päivitetty "+D.updated+" (Suomen aikaa)";
+ const M=[["Lähetetty yhteensä",D.total_sent],["Lähetetty tänään",D.sent_today],["Jonossa",D.queue_size],["Kontaktoidut yritykset",D.companies_contacted],["Kerätyt liidit",D.collected_leads],["Kelvolliset liidit",D.valid_leads],["Tarkastetut yritykset",D.companies_checked],["Jatkoviestit",D.followups]];
+ $("metrics").innerHTML=M.map(([l,v])=>`<div class="m"><b>${fi(v)}</b><span>${l}</span></div>`).join("");
+ $("st").textContent=D.status;$("sttext").textContent=D.status_text;
+ $("last").textContent="Viimeisin lähetys: "+fdt(D.last_send)+(D.interrupted?` · ${D.interrupted} viestiä keskeytyi hetkellisesti, niistä ${D.interrupted_recovered} lähti uudelleen onnistuneesti.`:"");
+ const H=D.per_hour,mx=Math.max(1,...H.map(x=>x[1]));
+ $("chart").innerHTML=H.map(([h,n])=>`<div class="bar" title="${fdt(h+":00:00")}: ${n}" style="height:${Math.max(2,n/mx*100)}%"></div>`).join("");
+ $("xl").innerHTML=H.length?`<span>${fdt(H[0][0]+":00:00")}</span><span>${fdt(H[H.length-1][0]+":00:00")}</span>`:"";
+ $("days").textContent="Päivittäin: "+D.per_day.map(([d,n])=>fdt(d)+" "+fi(n)).join(" · ");
+ $("tb").innerHTML=D.messages.map(m=>`<tr><td>${esc(m.company)}</td><td>${fdt(m.ts)}</td><td class="mut">${m.type==="Jatkoviesti"?"Jatkoviesti":"1. viesti"}</td></tr>`).join("");
+ msgs();
+}
+function msgs(){
+ const q=$("q").value.trim().toLowerCase(),L=D.messages.filter(m=>!q||m.company.toLowerCase().includes(q));
+ $("msgs").innerHTML=L.slice(0,shown).map(m=>`<details><summary>${esc(m.company)} <small>· ${fdt(m.ts)} · ${esc(m.type)}</small></summary>
+ <p><b>Aihe:</b> ${esc(m.subject)}${m.products?`<br><b>Tuotteet:</b> ${esc(m.products)}`:""}</p>
+ ${m.facts.length?`<b>Yrityskohtaiset personointifaktat:</b><ul class="f">${m.facts.map(f=>`<li>${esc(f)}</li>`).join("")}</ul>`:""}
+ <pre>${esc(m.text)}</pre></details>`).join("");
+ $("more").innerHTML=L.length>shown?`<p><a href="#" onclick="shown+=50;msgs();return false">Näytä lisää (${L.length-shown} jäljellä)</a></p>`:"";
+}
+$("q").addEventListener("input",()=>{shown=30;msgs()});
+async function load(){try{const ts=Date.now(),r=await fetch("data.json?t="+ts,{cache:"no-store"});D=await r.json();if(!D.messages&&D.message_shards){const parts=await Promise.all(Array.from({length:D.message_shards},(_,i)=>fetch("messages_"+i+".json?t="+ts,{cache:"no-store"}).then(x=>x.json())));D.messages=parts.flat()}D.messages=D.messages||[];render()}catch(e){$("upd").textContent="Tietojen lataus epäonnistui, yritetään uudelleen…"}}
+load();setInterval(load,5*60*1000);
+</script></body></html>
